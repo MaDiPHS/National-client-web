@@ -9,12 +9,14 @@
     </div>
     <div class="container">
         <div class="page-header__inner">
-            <h3>Data Visualizations</h3>
+            <h3>Time Series Analytics</h3>
             <div class="thm-breadcrumb__inner">
                 <ul class="thm-breadcrumb list-unstyled">
                     <li><a href="">Home</a></li>
                     <li><span class="icon-angle-right"></span></li>
-                    <li>Data Visualizations</li>
+                    <li><a href="{% url 'analytics:analytics_dashboard' %}">Analytics Dashboard</a></li>
+                    <li><span class="icon-angle-right"></span></li>
+                    <li>Time Series Analytics</li>
                 </ul>
             </div>
         </div>
@@ -28,173 +30,129 @@
         <div class="row">
             <div class="col-xl-12 col-lg-12">
                 <div class="analytics-dashboard__content">
-                    <!-- Header -->
+                    <!-- Header with Filters -->
                     <div class="analytics-dashboard__header d-flex justify-content-between align-items-center mb-4 flex-wrap">
                         <div class="analytics-dashboard__title-box">
-                            <h3 class="analytics-dashboard__title">Data Visualizations</h3>
-                            <p class="analytics-dashboard__subtitle mb-0">Interactive charts and graphical representations of farm and disease data</p>
-                            <span class="plantvillage-badge">
-                                <i class="fas fa-leaf"></i> Powered by PlantVillage
-                            </span>
+                            <h3 class="analytics-dashboard__title">Time Series Analytics</h3>
+                            <p class="analytics-dashboard__subtitle mb-0">Trends, seasonality, and anomalies across disease and crop reports over time</p>
                         </div>
                         <div class="analytics-dashboard__filter-box d-flex gap-2 flex-wrap">
-                            <a href="{% url 'analytics:analytics_dashboard' %}" class="thm-btn btn-sm">
-                                <i class="fas fa-arrow-left"></i> Back to Dashboard
-                            </a>
+                            <select class="form-select" id="periodSelect" style="max-width: 150px;">
+                                <option value="daily" {% if request.GET.period == 'daily' %}selected{% endif %}>Daily</option>
+                                <option value="weekly" {% if request.GET.period == 'weekly' or not request.GET.period %}selected{% endif %}>Weekly</option>
+                                <option value="monthly" {% if request.GET.period == 'monthly' %}selected{% endif %}>Monthly</option>
+                                <option value="yearly" {% if request.GET.period == 'yearly' %}selected{% endif %}>Yearly</option>
+                            </select>
+                            <input type="text" class="form-control" id="cropFilter"
+                                   placeholder="Filter by crop (optional)"
+                                   value="{{ request.GET.crop_name|default:'' }}"
+                                   style="max-width: 200px;">
+                            <button class="thm-btn btn-sm" onclick="applyFilters()">Apply</button>
                         </div>
                     </div>
 
-                    <!-- Visualization Controls -->
-                    <div class="analytics-controls-card shadow mb-4">
-                        <div class="analytics-controls-card__body">
-                            <div class="row g-3">
-                                <div class="col-md-3 col-sm-6">
-                                    <label class="form-label" for="chartTypeSelect">Chart Type</label>
-                                    <select class="form-select viz-select" id="chartTypeSelect" onchange="changeChartType(this.value)">
-                                        <option value="line">Line Chart</option>
-                                        <option value="bar">Bar Chart</option>
-                                        <option value="scatter">Scatter Plot</option>
-                                        <option value="area">Area Chart</option>
-                                    </select>
-                                </div>
-                                <div class="col-md-3 col-sm-6">
-                                    <label class="form-label" for="aggregationSelect">Aggregation</label>
-                                    <select class="form-select viz-select" id="aggregationSelect" onchange="updateVisualization()">
-                                        <option value="daily">Daily</option>
-                                        <option value="weekly">Weekly</option>
-                                        <option value="monthly">Monthly</option>
-                                        <option value="quarterly">Quarterly</option>
-                                    </select>
-                                </div>
-                                <div class="col-md-3 col-sm-6">
-                                    <label class="form-label" for="dataTypeSelect">Data Type</label>
-                                    <select class="form-select viz-select" id="dataTypeSelect" onchange="updateVisualization()">
-                                        <option value="all">All Data</option>
-                                        <option value="ai_diseases">AI Diseases Only</option>
-                                        <option value="other_crops">Human Detected Diseases Only</option>
-                                    </select>
-                                </div>
-                                <div class="col-md-3 col-sm-6">
-                                    <label class="form-label" for="colorThemeSelect">Color Theme</label>
-                                    <select class="form-select viz-select" id="colorThemeSelect" onchange="updateVisualization()">
-                                        <option value="default">Default</option>
-                                        <option value="pastel">Pastel</option>
-                                        <option value="dark">Dark</option>
-                                        <option value="bright">Bright</option>
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Main Visualization Chart -->
+                    <!-- Combined Chart -->
                     <div class="row mb-4">
                         <div class="col-12">
                             <div class="analytics-chart-card analytics-chart-card--tall shadow">
-                                <div class="analytics-chart-card__header py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
-                                    <h6 class="m-0 font-weight-bold text-primary">Disease and Crop Reports Over Time (Last 30 Days)</h6>
-                                    <button class="btn btn-sm btn-outline-secondary" onclick="resetZoom()">
-                                        <i class="fas fa-search-minus"></i> Reset Zoom
-                                    </button>
+                                <div class="analytics-chart-card__header py-3">
+                                    <h6 class="m-0 font-weight-bold text-primary">Combined Time Series Analysis</h6>
                                 </div>
                                 <div class="analytics-chart-card__body">
-                                    <div class="chart-container chart-container--tall">
-                                        <canvas id="mainChart"></canvas>
-                                    </div>
+                                    {% if combined_time_series_chart %}
+                                        <div class="chart-container chart-container--tall">
+                                            {{ combined_time_series_chart|safe }}
+                                        </div>
+                                    {% else %}
+                                        <p class="text-center text-muted">No data available for selected filters</p>
+                                    {% endif %}
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Multiple Charts Grid -->
+                    <!-- Individual Charts -->
                     <div class="row mb-4 g-4">
                         <div class="col-lg-6 col-md-12">
                             <div class="analytics-chart-card shadow h-100">
                                 <div class="analytics-chart-card__header py-3">
-                                    <h6 class="m-0 font-weight-bold text-primary">Top Regions by Reports</h6>
+                                    <h6 class="m-0 font-weight-bold text-primary">AI Disease Detections</h6>
                                 </div>
                                 <div class="analytics-chart-card__body">
-                                    <div class="chart-container">
-                                        <canvas id="regionalChart"></canvas>
-                                    </div>
+                                    {% if ai_time_series_chart %}
+                                        <div class="chart-container">
+                                            {{ ai_time_series_chart|safe }}
+                                        </div>
+                                    {% else %}
+                                        <p class="text-center text-muted">No AI disease data available</p>
+                                    {% endif %}
                                 </div>
                             </div>
                         </div>
+
                         <div class="col-lg-6 col-md-12">
                             <div class="analytics-chart-card shadow h-100">
                                 <div class="analytics-chart-card__header py-3">
-                                    <h6 class="m-0 font-weight-bold text-primary">Top Crops by Reports</h6>
+                                    <h6 class="m-0 font-weight-bold text-primary">Human Detected Diseases Reports</h6>
                                 </div>
                                 <div class="analytics-chart-card__body">
-                                    <div class="chart-container">
-                                        <canvas id="categoryChart"></canvas>
-                                    </div>
+                                    {% if other_time_series_chart %}
+                                        <div class="chart-container">
+                                            {{ other_time_series_chart|safe }}
+                                        </div>
+                                    {% else %}
+                                        <p class="text-center text-muted">No Human Detected Diseases data available</p>
+                                    {% endif %}
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Summary Statistics -->
+                    <!-- Time Series Metrics -->
                     <div class="row">
                         <div class="col-12">
                             <div class="analytics-quick-links shadow">
                                 <div class="analytics-quick-links__header py-3">
-                                    <h6 class="m-0 font-weight-bold text-primary">Summary Statistics</h6>
+                                    <h6 class="m-0 font-weight-bold text-primary">Time Series Metrics</h6>
                                 </div>
                                 <div class="analytics-quick-links__body">
                                     <div class="row g-3">
-                                        <div class="col-md-3 col-sm-6">
-                                            <div class="analytics-card border-left-primary shadow h-100 py-2">
-                                                <div class="analytics-card__body">
-                                                    <div class="analytics-card__label text-primary text-uppercase mb-1">
-                                                        Total Reports
-                                                    </div>
-                                                    <div class="analytics-card__value h5 mb-0 font-weight-bold text-gray-800">{{ summary_stats.total }}</div>
-                                                    <small class="text-muted d-block mt-1">AI: {{ summary_stats.total_ai_diseases }} | Human Detected: {{ summary_stats.total_other_crops }}</small>
+                                        <div class="col-md-4">
+                                            <div class="metric-info-card">
+                                                <div class="metric-info-card__icon">
+                                                    <i class="fas fa-calendar-alt"></i>
                                                 </div>
+                                                <h5 class="metric-info-card__title">Seasonal Patterns</h5>
+                                                <p class="metric-info-card__text">
+                                                    Analyze recurring patterns in disease outbreaks and crop reports
+                                                    across different seasons and time periods.
+                                                </p>
                                             </div>
                                         </div>
-                                        <div class="col-md-3 col-sm-6">
-                                            <div class="analytics-card border-left-success shadow h-100 py-2">
-                                                <div class="analytics-card__body">
-                                                    <div class="analytics-card__label text-success text-uppercase mb-1">
-                                                        Avg Infection %
-                                                    </div>
-                                                    <div class="analytics-card__value h5 mb-0 font-weight-bold text-gray-800">{{ summary_stats.average|floatformat:2 }}%</div>
+                                        <div class="col-md-4">
+                                            <div class="metric-info-card">
+                                                <div class="metric-info-card__icon metric-info-card__icon--success">
+                                                    <i class="fas fa-chart-line"></i>
                                                 </div>
+                                                <h5 class="metric-info-card__title">Growth Trends</h5>
+                                                <p class="metric-info-card__text">
+                                                    Identify growth or decline trends in disease detection
+                                                    and Human Detected Diseases reporting over time.
+                                                </p>
                                             </div>
                                         </div>
-                                        <div class="col-md-3 col-sm-6">
-                                            <div class="analytics-card border-left-info shadow h-100 py-2">
-                                                <div class="analytics-card__body">
-                                                    <div class="analytics-card__label text-info text-uppercase mb-1">
-                                                        Total Farms
-                                                    </div>
-                                                    <div class="analytics-card__value h5 mb-0 font-weight-bold text-gray-800">{{ summary_stats.total_farms }}</div>
+                                        <div class="col-md-4">
+                                            <div class="metric-info-card">
+                                                <div class="metric-info-card__icon metric-info-card__icon--warning">
+                                                    <i class="fas fa-triangle-exclamation"></i>
                                                 </div>
+                                                <h5 class="metric-info-card__title">Anomaly Detection</h5>
+                                                <p class="metric-info-card__text">
+                                                    Detect unusual spikes or drops in data that may indicate
+                                                    emerging threats or reporting changes.
+                                                </p>
                                             </div>
                                         </div>
-                                        <div class="col-md-3 col-sm-6">
-                                            <div class="analytics-card border-left-warning shadow h-100 py-2">
-                                                <div class="analytics-card__body">
-                                                    <div class="analytics-card__label text-warning text-uppercase mb-1">
-                                                        Date Range
-                                                    </div>
-                                                    <div class="analytics-card__value h5 mb-0 font-weight-bold text-gray-800">{{ summary_stats.date_range_days }} days</div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <!-- PlantVillage Attribution Note -->
-                                    <div class="plantvillage-attribution mt-4">
-                                        <i class="fas fa-database"></i>
-                                        <span>
-                                            All visualizations on this page are generated from the 
-                                            <strong>PlantVillage dataset</strong> — a publicly available benchmark 
-                                            containing over 54,000 leaf images across 38 crop‑disease pairs. 
-                                            The dataset is used for research and educational purposes.
-                                        </span>
                                     </div>
                                 </div>
                             </div>
@@ -207,323 +165,68 @@
 </section>
 <!--Analytics Dashboard End-->
 
-<!-- Chart.js and additional plugins -->
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8/hammer.min.js"></script>
-
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    if (typeof Chart === 'undefined') {
-        console.error('Chart.js not loaded');
-        return;
-    }
+function applyFilters() {
+    const period = document.getElementById('periodSelect').value;
+    const crop = document.getElementById('cropFilter').value;
+    
+    const params = new URLSearchParams();
+    params.append('period', period);
+    if (crop) params.append('crop_name', crop);
+    
+    window.location.href = '?' + params.toString();
+}
 
-    try {
-        if (Chart.register) {
-            if (typeof window['chartJsZoom'] !== 'undefined') {
-                Chart.register(window['chartJsZoom']);
-            }
-            if (typeof window['ChartDataLabels'] !== 'undefined') {
-                Chart.register(window['ChartDataLabels']);
-            }
-        }
-    } catch (e) {
-        console.warn('Plugin registration failed:', e);
-    }
-
-    initializeAllCharts();
+document.addEventListener('DOMContentLoaded', function () {
+    initChartResizing();
 });
 
-let mainChart, regionalChart, categoryChart;
+/**
+ * Makes Plotly charts genuinely responsive to their .chart-container.
+ * Uses relayout with height:null so Plotly auto-fits its content
+ * instead of being clipped by a fixed CSS height.
+ */
+function initChartResizing() {
+    const chartDivs = document.querySelectorAll('.chart-container .js-plotly-plot');
 
-function initializeAllCharts() {
-    const chartData = {% if chart_data %}{{ chart_data|safe }}{% else %}{ labels: [], datasets: [] }{% endif %};
-
-    initializeMainChart(chartData);
-    initializeRegionalChart();
-    initializeCategoryChart();
-
-    fetchRegionalData();
-    fetchCategoryData();
-}
-
-function initializeMainChart(chartData) {
-    const mainCtx = document.getElementById('mainChart');
-    if (!mainCtx) {
-        console.error('Main chart canvas not found');
+    if (chartDivs.length === 0) {
         return;
     }
 
-    if (!chartData || !chartData.labels) {
-        chartData = {
-            labels: ['No Data'],
-            datasets: [
-                {
-                    label: 'AI Diseases',
-                    data: [0],
-                    borderColor: 'rgba(54, 162, 235, 1)',
-                    backgroundColor: 'rgba(54, 162, 235, 0.2)',
-                },
-                {
-                    label: 'Human Detected Diseases',
-                    data: [0],
-                    borderColor: 'rgba(255, 99, 132, 1)',
-                    backgroundColor: 'rgba(255, 99, 132, 0.2)',
-                }
-            ]
-        };
+    function resizeAllCharts() {
+        chartDivs.forEach(function (gd) {
+            if (window.Plotly) {
+                // Auto-size instead of clamping to container height
+                Plotly.relayout(gd, {
+                    'autosize': true,
+                    'height': null
+                });
+                Plotly.Plots.resize(gd);
+            }
+        });
     }
 
-    mainChart = new Chart(mainCtx.getContext('2d'), {
-        type: 'line',
-        data: chartData,
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: { position: 'top' },
-                tooltip: { mode: 'index', intersect: false },
-                zoom: {
-                    pan: { enabled: true, mode: 'xy' },
-                    zoom: {
-                        wheel: { enabled: true },
-                        pinch: { enabled: true },
-                        mode: 'xy',
-                    }
-                }
-            },
-            scales: {
-                y: {
-                    beginAtZero: true,
-                    title: { display: true, text: 'Number of Reports' }
-                },
-                x: {
-                    title: { display: true, text: 'Time Period' }
-                }
-            }
-        }
+    setTimeout(resizeAllCharts, 100);
+
+    let resizeTimer;
+    window.addEventListener('resize', function () {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(resizeAllCharts, 150);
     });
-}
 
-function initializeRegionalChart() {
-    const regionalCtx = document.getElementById('regionalChart');
-    if (!regionalCtx) {
-        console.error('Regional chart canvas not found');
-        return;
-    }
-
-    regionalChart = new Chart(regionalCtx.getContext('2d'), {
-        type: 'bar',
-        data: {
-            labels: ['Loading...'],
-            datasets: [{
-                label: 'Number of Reports',
-                data: [0],
-                backgroundColor: 'rgba(54, 162, 235, 0.6)',
-                borderWidth: 1
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: { display: false }
-            },
-            scales: {
-                y: {
-                    beginAtZero: true,
-                    title: { display: true, text: 'Number of Reports' }
-                }
-            }
-        }
-    });
-}
-
-function initializeCategoryChart() {
-    const categoryCtx = document.getElementById('categoryChart');
-    if (!categoryCtx) {
-        console.error('Category chart canvas not found');
-        return;
-    }
-
-    categoryChart = new Chart(categoryCtx.getContext('2d'), {
-        type: 'doughnut',
-        data: {
-            labels: ['Loading...'],
-            datasets: [{
-                data: [1],
-                backgroundColor: ['rgba(200, 200, 200, 0.8)'],
-                borderWidth: 1
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: { position: 'bottom' },
-                tooltip: {
-                    callbacks: {
-                        label: function(context) {
-                            const label = context.label || '';
-                            const value = context.raw || 0;
-                            const total = context.dataset.data.reduce((a, b) => a + b, 0);
-                            const percentage = total > 0 ? ((value / total) * 100).toFixed(1) : 0;
-                            return `${label}: ${value} (${percentage}%)`;
-                        }
-                    }
-                }
-            }
-        }
-    });
-}
-
-function fetchRegionalData() {
-    fetch('/analytics/api/analytics/visualization-data/?type=regional')
-        .then(response => {
-            if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
-            }
-            return response.json();
-        })
-        .then(data => {
-            if (regionalChart) {
-                const labels = data.labels || [];
-                const values = data.data || [];
-
-                if (labels.length === 0) {
-                    regionalChart.data.labels = ['No Data Available'];
-                    regionalChart.data.datasets[0].data = [1];
-                } else {
-                    regionalChart.data.labels = labels;
-                    regionalChart.data.datasets[0].data = values;
-                }
-                regionalChart.update();
-            }
-        })
-        .catch(error => {
-            console.error('Error fetching regional data:', error);
-            if (regionalChart) {
-                regionalChart.data.labels = ['Error Loading Data'];
-                regionalChart.data.datasets[0].data = [1];
-                regionalChart.update();
-            }
+    if (window.ResizeObserver) {
+        const ro = new ResizeObserver(function () {
+            resizeAllCharts();
         });
-}
-
-function fetchCategoryData() {
-    fetch('/analytics/api/analytics/visualization-data/?type=category')
-        .then(response => {
-            if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
-            }
-            return response.json();
-        })
-        .then(data => {
-            if (categoryChart) {
-                const labels = data.labels || [];
-                const values = data.data || [];
-
-                if (labels.length === 0) {
-                    categoryChart.data.labels = ['No Data Available'];
-                    categoryChart.data.datasets[0].data = [1];
-                    categoryChart.data.datasets[0].backgroundColor = ['rgba(200, 200, 200, 0.8)'];
-                } else {
-                    categoryChart.data.labels = labels;
-                    categoryChart.data.datasets[0].data = values;
-                    const colors = [
-                        'rgba(255, 99, 132, 0.8)',
-                        'rgba(54, 162, 235, 0.8)',
-                        'rgba(255, 206, 86, 0.8)',
-                        'rgba(75, 192, 192, 0.8)',
-                        'rgba(153, 102, 255, 0.8)',
-                        'rgba(255, 159, 64, 0.8)',
-                    ];
-                    categoryChart.data.datasets[0].backgroundColor = colors.slice(0, labels.length);
-                }
-                categoryChart.update();
-            }
-        })
-        .catch(error => {
-            console.error('Error fetching category data:', error);
-            if (categoryChart) {
-                categoryChart.data.labels = ['Error Loading Data'];
-                categoryChart.data.datasets[0].data = [1];
-                categoryChart.data.datasets[0].backgroundColor = ['rgba(200, 200, 200, 0.8)'];
-                categoryChart.update();
-            }
+        document.querySelectorAll('.chart-container').forEach(function (el) {
+            ro.observe(el);
         });
-}
-
-function changeChartType(type) {
-    if (mainChart) {
-        mainChart.config.type = type;
-        mainChart.update();
-    }
-}
-
-function updateVisualization() {
-    const aggregation = document.getElementById('aggregationSelect').value;
-    const dataType = document.getElementById('dataTypeSelect').value;
-    const colorTheme = document.getElementById('colorThemeSelect').value;
-
-    fetch(`/analytics/api/analytics/visualization-data/?aggregation=${aggregation}&data_type=${dataType}`)
-        .then(response => {
-            if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
-            }
-            return response.json();
-        })
-        .then(data => {
-            if (mainChart) {
-                mainChart.data = data;
-                updateChartColors(colorTheme);
-                mainChart.update();
-            }
-        })
-        .catch(error => {
-            console.error('Error fetching main chart data:', error);
-            alert('Failed to load chart data. Please try again.');
-        });
-}
-
-function updateChartColors(theme) {
-    const colors = {
-        'default': ['rgba(54, 162, 235, 0.8)', 'rgba(255, 99, 132, 0.8)', 'rgba(255, 206, 86, 0.8)'],
-        'pastel': ['rgba(173, 216, 230, 0.8)', 'rgba(255, 182, 193, 0.8)', 'rgba(255, 255, 204, 0.8)'],
-        'dark': ['rgba(0, 0, 139, 0.8)', 'rgba(139, 0, 0, 0.8)', 'rgba(139, 69, 19, 0.8)'],
-        'bright': ['rgba(255, 0, 0, 0.8)', 'rgba(0, 255, 0, 0.8)', 'rgba(0, 0, 255, 0.8)']
-    };
-
-    if (mainChart && mainChart.data.datasets) {
-        mainChart.data.datasets.forEach((dataset, index) => {
-            if (colors[theme] && colors[theme][index % colors[theme].length]) {
-                dataset.backgroundColor = colors[theme][index % colors[theme].length].replace('0.8', '0.2');
-                dataset.borderColor = colors[theme][index % colors[theme].length];
-            }
-        });
-    }
-}
-
-function resetZoom() {
-    if (mainChart) {
-        mainChart.resetZoom();
-    }
-}
-
-function exportChart() {
-    if (mainChart) {
-        const link = document.createElement('a');
-        link.download = 'chart.png';
-        link.href = mainChart.toBase64Image();
-        link.click();
     }
 }
 </script>
 
 <style>
-/* Analytics Dashboard Custom Styles (shared with the main dashboard page) */
+/* Analytics Dashboard Custom Styles (shared with the other analytics pages) */
 .analytics-dashboard {
     padding: 60px 0 80px;
 }
@@ -531,12 +234,6 @@ function exportChart() {
 .analytics-dashboard__header {
     margin-bottom: 30px;
     row-gap: 15px;
-}
-
-.analytics-dashboard__title-box {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
 }
 
 .analytics-dashboard__title {
@@ -549,31 +246,7 @@ function exportChart() {
 .analytics-dashboard__subtitle {
     color: #6c757d;
     font-size: 0.9rem;
-}
-
-/* PlantVillage recognition badge */
-.plantvillage-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    background: linear-gradient(135deg, #2e6b4b 0%, #1d4f35 100%);
-    color: #fff;
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.4px;
-    text-transform: uppercase;
-    padding: 6px 16px;
-    border-radius: 30px;
-    box-shadow: 0 4px 12px rgba(46, 107, 75, 0.25);
-    white-space: nowrap;
-    line-height: 1;
-    align-self: flex-start;
-    margin-top: 4px;
-}
-
-.plantvillage-badge i {
-    font-size: 0.85rem;
-    color: #a8e6c1;
+    max-width: 560px;
 }
 
 .analytics-dashboard__filter-box {
@@ -582,127 +255,16 @@ function exportChart() {
     align-items: center;
 }
 
-/* ------------------------------------------------------------------
-   Controls card
-   ------------------------------------------------------------------
-   IMPORTANT: this card must NOT clip its contents (no overflow:hidden)
-   and must create a stacking context that sits above the chart card
-   below it, otherwise an open <select> dropdown would be drawn behind
-   the "Disease and Crop Reports Over Time" card.
-   ------------------------------------------------------------------ */
-.analytics-controls-card {
-    position: relative;
-    z-index: 50;               /* keep above the chart cards below */
-    background: #fff;
-    border-radius: 0.35rem;
-    border: 1px solid #e3e6f0;
-    /* No overflow:hidden here — the native dropdown needs to escape. */
-}
-
-.analytics-controls-card__body {
-    padding: 1.25rem;
-    overflow: visible;
-}
-
-/* Form controls inside the controls card */
-.analytics-controls-card .form-label {
-    display: block;
-    font-size: 0.78rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: #6e7f96;
-    margin-bottom: 0.4rem;
-}
-
-.viz-select {
-    display: block;
-    width: 100%;
-    max-width: 100%;
-    padding: 0.6rem 2.4rem 0.6rem 0.95rem;
-    font-size: 0.9rem;
-    font-weight: 500;
-    line-height: 1.4;
-    color: #2c3e50;
-    background-color: #fff;
-    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%232e6b4b' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 0.85rem center;
-    background-size: 14px 10px;
-    border: 1px solid #d7e0ec;
-    border-radius: 12px;
-    appearance: none;
-    -webkit-appearance: none;
-    -moz-appearance: none;
-    cursor: pointer;
-    box-shadow: 0 2px 6px rgba(46, 107, 75, 0.04);
-    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
-    height: auto;
-    min-height: 44px;
-}
-
-.viz-select:hover {
-    border-color: #2e6b4b;
-    background-color: #f7fbf9;
-}
-
-.viz-select:focus {
-    outline: none;
-    border-color: #2e6b4b;
-    box-shadow: 0 0 0 3px rgba(46, 107, 75, 0.15);
-    background-color: #fff;
-}
-
-/* Ensure the option list itself is readable on all platforms */
-.viz-select option {
-    color: #2c3e50;
-    background: #fff;
-    padding: 0.4rem;
-}
-
-/* Native select on some browsers ignores border-radius; keep it tidy */
-.viz-select::-ms-expand {
-    display: none;
-}
-
-/* Cards are flex columns so header/body never overlap each other
-   and every card in a row stacks cleanly regardless of content height */
-.analytics-card {
-    display: flex;
-    flex-direction: column;
-    border-radius: 0.35rem;
-    border-left: 0.25rem solid #4e73df;
-    padding: 15px 20px;
-    background: #fff;
-    margin-bottom: 0;
-    overflow: hidden;
-}
-
-.analytics-card.border-left-success { border-left-color: #1cc88a; }
-.analytics-card.border-left-info { border-left-color: #36b9cc; }
-.analytics-card.border-left-warning { border-left-color: #f6c23e; }
-
-.analytics-card__body { width: 100%; }
-
-.analytics-card__label {
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-}
-
-.analytics-card__value {
-    font-size: 1.25rem;
-    font-weight: 700;
-    color: #5a5c69;
-}
-
+/* Chart cards: flex column layout keeps the header pinned above the
+   body. overflow is visible so tall chart output (legends, annotations,
+   bottom axis labels) is never clipped. */
 .analytics-chart-card {
     display: flex;
     flex-direction: column;
     background: #fff;
     border-radius: 0.35rem;
     margin-bottom: 0;
-    overflow: hidden;
+    overflow: visible;
 }
 
 .analytics-chart-card__header {
@@ -716,29 +278,30 @@ function exportChart() {
     flex: 1 1 auto;
     padding: 1.25rem;
     min-width: 0;
-    overflow: hidden;
+    overflow: visible;
 }
 
-/* Fixed-height, clipped box so Chart.js (responsive:true,
-   maintainAspectRatio:false) always renders inside its own card and
-   never grows into the row below it. */
+/* min-height (not fixed height) lets Plotly grow taller when it needs
+   to. overflow visible so nothing is cut off at the bottom. */
 .chart-container {
     position: relative;
     width: 100%;
-    height: 320px;
-    overflow: hidden;
+    min-height: 320px;
+    overflow: visible;
 }
 
-/* The main chart gets a taller box since it's a full-width feature chart */
 .chart-container--tall {
-    height: 60vh;
-    min-height: 380px;
-    max-height: 520px;
+    min-height: 55vh;
+    overflow: visible;
 }
 
-.chart-container canvas {
+/* Only constrain width so Plotly recalculates its own height.
+   Do NOT force height: 100% here — that squashes the chart and
+   cuts off bottom labels/legends. */
+.chart-container .js-plotly-plot,
+.chart-container .plot-container,
+.chart-container .svg-container {
     width: 100% !important;
-    height: 100% !important;
 }
 
 .analytics-quick-links {
@@ -757,39 +320,59 @@ function exportChart() {
     padding: 1.25rem;
 }
 
-/* PlantVillage attribution note */
-.plantvillage-attribution {
+/* Time Series Metrics info cards */
+.metric-info-card {
+    height: 100%;
+    background: #f8f9fc;
+    border-radius: 0.5rem;
+    padding: 1.5rem;
+    box-sizing: border-box;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.metric-info-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+}
+
+.metric-info-card__icon {
+    width: 48px;
+    height: 48px;
     display: flex;
     align-items: center;
-    gap: 14px;
-    background: #e9f2ec;
-    border: 1px solid #cfe5d9;
-    border-radius: 2rem;
-    padding: 14px 24px;
-    color: #1e4a2f;
+    justify-content: center;
+    border-radius: 50%;
+    background: rgba(78, 115, 223, 0.12);
+    color: #4e73df;
+    font-size: 1.15rem;
+    margin-bottom: 1rem;
+}
+
+.metric-info-card__icon--success {
+    background: rgba(28, 200, 138, 0.12);
+    color: #1cc88a;
+}
+
+.metric-info-card__icon--warning {
+    background: rgba(246, 194, 62, 0.15);
+    color: #dfa312;
+}
+
+.metric-info-card__title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #212529;
+    margin-bottom: 0.5rem;
+}
+
+.metric-info-card__text {
     font-size: 0.9rem;
-    font-weight: 500;
+    color: #6c757d;
+    margin-bottom: 0;
     line-height: 1.5;
-    flex-wrap: wrap;
-}
-
-.plantvillage-attribution i {
-    font-size: 1.4rem;
-    color: #2e6b4b;
-    flex-shrink: 0;
-}
-
-.plantvillage-attribution strong {
-    color: #1d4f35;
-    font-weight: 800;
 }
 
 .text-primary { color: #4e73df !important; }
-.text-success { color: #1cc88a !important; }
-.text-info { color: #36b9cc !important; }
-.text-warning { color: #f6c23e !important; }
-.text-gray-800 { color: #5a5c69 !important; }
-.text-uppercase { text-transform: uppercase !important; }
 .font-weight-bold { font-weight: 700 !important; }
 .shadow { box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15) !important; }
 
@@ -800,20 +383,29 @@ function exportChart() {
         align-items: flex-start !important;
     }
 
+    .analytics-dashboard__filter-box {
+        margin-top: 15px;
+        flex-wrap: wrap;
+        width: 100%;
+    }
+
+    .analytics-dashboard__filter-box select,
+    .analytics-dashboard__filter-box input {
+        max-width: 100% !important;
+        flex: 1 1 100%;
+    }
+
+    .analytics-dashboard__filter-box .thm-btn {
+        width: 100%;
+        margin-top: 10px;
+    }
+
     .chart-container {
-        height: 260px;
+        min-height: 260px;
     }
 
     .chart-container--tall {
-        height: 50vh;
-        min-height: 300px;
-    }
-
-    .plantvillage-attribution {
-        flex-direction: column;
-        align-items: flex-start;
-        padding: 12px 18px;
-        border-radius: 1rem;
+        min-height: 45vh;
     }
 }
 
@@ -822,21 +414,16 @@ function exportChart() {
         padding: 30px 0 40px;
     }
 
-    .analytics-card {
-        padding: 10px 15px;
-    }
-
-    .analytics-card__value {
-        font-size: 1rem;
-    }
-
     .chart-container {
-        height: 220px;
+        min-height: 220px;
     }
 
     .chart-container--tall {
-        height: 40vh;
-        min-height: 260px;
+        min-height: 35vh;
+    }
+
+    .metric-info-card {
+        padding: 1.25rem;
     }
 }
 </style>

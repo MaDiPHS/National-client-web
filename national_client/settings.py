@@ -23,7 +23,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-3-f=^^n9*)dr(7u8j(xk1%#rmg6)rks=a@!m3^%(8r5y#dz$j*'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
 ALLOWED_HOSTS = ["*"]
 
@@ -31,7 +31,7 @@ ALLOWED_HOSTS = ["*"]
 # Application definition
 
 INSTALLED_APPS = [
-     'unfold',  
+     'unfold',
     'unfold.contrib.filters',  # Optional, if you need filters
     'unfold.contrib.forms',
     'django.contrib.humanize',
@@ -43,8 +43,8 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'markdownify',
 
-    #third-party apps 
-  
+    #third-party apps
+
 
     'django_filters',
     'analytics',
@@ -96,7 +96,7 @@ UNFOLD = {
                     {
                         "title": "Farms",
                         "icon": "location_on",
-                        "link": "/admin/analytics/farm/", 
+                        "link": "/admin/analytics/farm/",
                         "permission": lambda request: request.user.is_staff,
                     },
                     {
@@ -121,19 +121,19 @@ UNFOLD = {
                         "title": "News Posts",
                         "icon": "newspaper",
                         "link": "/admin/core/newspost/",
-                       
+
                     },
                     {
                         "title": "News Categories",
                         "icon": "category",
                         "link": "/admin/core/newscategory/",
-                        
+
                     },
                     {
                         "title": "Testimonials",
                         "icon": "format_quote",
                         "link": "/admin/core/testimonial/",
-                        
+
                     },
                 ],
             },
@@ -174,7 +174,7 @@ UNFOLD["STYLES"] = [
 UNFOLD["SCRIPTS"] = [
     "/static/js/custom.js",
 ]
- 
+
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -208,6 +208,7 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'national_client.wsgi.application'
+SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
 
 
 # Database

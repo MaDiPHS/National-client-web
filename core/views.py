@@ -1,11 +1,14 @@
+import os
+
+from django.conf import settings
+from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, render
 from django.views.generic import TemplateView
-from django.conf import settings
+
+from core.apps import CoreConfig
 from core.models import NewsCategory, NewsPost
 from national_client.utils import get_template_name
-from core.apps import CoreConfig
-from django.core.paginator import Paginator 
-from .models import NewsPost, Testimonial
+from .models import Testimonial,Partner
 
 APP_NAME = CoreConfig.name
 
@@ -15,13 +18,22 @@ class Index(TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["testimonials"] = Testimonial.objects.filter(is_active=True)
+
+        context["testimonials"] = Testimonial.objects.filter(
+            is_active=True
+        )
+
         context["latest_news"] = (
             NewsPost.objects.published()
             .select_related("category")[:3]
         )
+
+        context["partners"] = Partner.objects.filter(
+            is_active=True
+        )
+
         return context
-    
+  
 
 class Viamo_Getting_Started(TemplateView):
     template_name = get_template_name("viamo_getting_started.html", APP_NAME)

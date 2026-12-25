@@ -356,6 +356,9 @@ function initChartResizing() {
     }
 
     setTimeout(resizeAllCharts, 100);
+    setTimeout(resizeAllCharts, 100);
+    setTimeout(resizeAllCharts, 500);          // second pass after Plotly settles
+    window.addEventListener('load', resizeAllCharts);
 
     let resizeTimer;
     window.addEventListener('resize', function () {
@@ -631,14 +634,14 @@ function initChartResizing() {
     flex: 1 1 auto;
     padding: 1.25rem;
     min-width: 0;
-    overflow: hidden;
+    overflow: visible;          /* was hidden */
 }
 
 .chart-container {
     position: relative;
     width: 100%;
-    height: 320px;
-    overflow: hidden;
+    height: 420px;              /* was 320px, more room for labels */
+    overflow: visible;          /* was hidden */
 }
 
 .chart-container .js-plotly-plot,
@@ -784,9 +787,7 @@ function initChartResizing() {
         margin-top: 10px;
     }
 
-    .chart-container {
-        height: 260px;
-    }
+    .chart-container { height: 360px; }
 
     .plantvillage-attribution {
         flex-direction: column;
@@ -809,9 +810,7 @@ function initChartResizing() {
         font-size: 1.5rem;
     }
 
-    .chart-container {
-        height: 220px;
-    }
+    .chart-container { height: 320px; }
 }
 
 /* =========================================================

@@ -92,3 +92,23 @@ class NewsPost(models.Model):
     @property
     def reading_time(self):
         return max(1, round(len(self.content.split()) / 200))
+
+
+class Partner(models.Model):
+    name = models.CharField(max_length=150)
+    logo = models.ImageField(upload_to="partners/logos/")
+    website_url = models.URLField(
+        max_length=500,
+        help_text="Official website homepage of the partner."
+    )
+    description = models.TextField(blank=True, null=True)
+    display_order = models.PositiveIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["display_order", "name"]
+        verbose_name = "Partner"
+        verbose_name_plural = "Partners"
+
+    def __str__(self):
+        return self.name

@@ -348,154 +348,124 @@ class CropAnalyticsView(TemplateView):
         context['crop_geographic_chart'] = self.create_crop_geographic_chart(ai_diseases)
 
         return context
+
+    def _style_layout(self, fig, title, xaxis_title, yaxis_title, **extra):
+        fig.update_layout(
+            title=dict(text=title, x=0.02, xanchor='left'),
+            xaxis_title=xaxis_title,
+            yaxis_title=yaxis_title,
+            plot_bgcolor='white',
+            paper_bgcolor='white',
+            autosize=True,
+            height=None,                       # let the CSS container control height
+            margin=dict(l=60, r=30, t=60, b=80),
+            legend=dict(orientation='h', yanchor='bottom', y=1.02, x=0),
+            **extra,
+        )
+        # Auto-expand margins so tick labels / axis titles are never clipped
+        fig.update_xaxes(automargin=True, tickangle=-35)
+        fig.update_yaxes(automargin=True)
+        return fig
+
+    def _render(self, fig):
+        return opy.plot(
+            fig,
+            auto_open=False,
+            output_type='div',
+            config={'responsive': True, 'displaylogo': False},
+        )
     
     def create_crop_trend_chart(self, ai_diseases, other_crops):
-        # Combine data from both models
         ai_monthly = ai_diseases.annotate(
             month=ExtractMonth('record_date'),
             year=ExtractYear('record_date')
-        ).values('year', 'month').annotate(
-            count=Count('id')
-        ).order_by('year', 'month')
-        
+        ).values('year', 'month').annotate(count=Count('id')).order_by('year', 'month')
+
         other_monthly = other_crops.annotate(
             month=ExtractMonth('record_date'),
             year=ExtractYear('record_date')
-        ).values('year', 'month').annotate(
-            count=Count('id')
-        ).order_by('year', 'month')
-        
+        ).values('year', 'month').annotate(count=Count('id')).order_by('year', 'month')
+
         fig = go.Figure()
-        
-        # Add AI Disease trace
+
         if ai_monthly:
-            ai_months = [f"{item['year']}-{item['month']:02d}" for item in ai_monthly]
-            ai_counts = [item['count'] for item in ai_monthly]
             fig.add_trace(go.Scatter(
-                x=ai_months,
-                y=ai_counts,
+                x=[f"{i['year']}-{i['month']:02d}" for i in ai_monthly],
+                y=[i['count'] for i in ai_monthly],
                 mode='lines+markers',
                 name='AI Detected Diseases',
-                line=dict(color='#2E86AB', width=3)
+                line=dict(color='#2E86AB', width=3),
             ))
-        
-        # Add Other Crops trace
+
         if other_monthly:
-            other_months = [f"{item['year']}-{item['month']:02d}" for item in other_monthly]
-            other_counts = [item['count'] for item in other_monthly]
             fig.add_trace(go.Scatter(
-                x=other_months,
-                y=other_counts,
+                x=[f"{i['year']}-{i['month']:02d}" for i in other_monthly],
+                y=[i['count'] for i in other_monthly],
                 mode='lines+markers',
-                name='Other Crops Reports',
-                line=dict(color='#A23B72', width=3)
+                name='Human Detected Reports',
+                line=dict(color='#A23B72', width=3),
             ))
-        
-        fig.update_layout(
-            title='Monthly Trend for Selected Crop',
-            xaxis_title='Month',
-            yaxis_title='Number of Records',
-            plot_bgcolor='white',
-            paper_bgcolor='white',
-            hovermode='x unified'
-        )
-        
-        return opy.plot(fig, auto_open=False, output_type='div')
-    
+
+        self._style_layout(fig, 'Monthly Trend for Selected Crop', 'Month', 'Number of Records',
+                        hovermode='x unified')
+        return self._render(fig)
+
     def create_crop_diseases_chart(self, queryset):
         diseases = queryset.exclude(
             Q(original_disease__isnull=True) | Q(original_disease='')
-        ).values('original_disease').annotate(
-            count=Count('id')
-        ).order_by('-count')[:10]
-        
+        ).values('original_disease').annotate(count=Count('id')).order_by('-count')[:10]
+
         if not diseases:
             return None
-        
-        disease_names = [item['original_disease'] for item in diseases]
-        counts = [item['count'] for item in diseases]
-        
+
         fig = go.Figure(data=go.Bar(
-            x=disease_names,
-            y=counts,
-            marker_color='#2E86AB'
+            x=[i['original_disease'] for i in diseases],
+            y=[i['count'] for i in diseases],
+            marker_color='#2E86AB',
         ))
-        
-        fig.update_layout(
-            title='Top Diseases for This Crop',
-            xaxis_title='Disease',
-            yaxis_title='Number of Cases',
-            plot_bgcolor='white',
-            paper_bgcolor='white'
-        )
-        
-        return opy.plot(fig, auto_open=False, output_type='div')
+        self._style_layout(fig, 'Top Diseases for This Crop', 'Disease', 'Number of Cases')
+        # Disease names can be long, so give the bottom extra room
+        fig.update_layout(margin=dict(l=60, r=30, t=60, b=140))
+        return self._render(fig)
     
     def create_crop_infection_chart(self, queryset):
-        # Infection rate over time
-        monthly_infection = queryset.filter(
-            infection_percentage__gt=0
-        ).annotate(
+        monthly_infection = queryset.filter(infection_percentage__gt=0).annotate(
             month=ExtractMonth('record_date'),
             year=ExtractYear('record_date')
         ).values('year', 'month').annotate(
             avg_infection=Avg('infection_percentage')
         ).order_by('year', 'month')
-        
+
         if not monthly_infection:
             return None
-        
-        months = [f"{item['year']}-{item['month']:02d}" for item in monthly_infection]
-        infections = [item['avg_infection'] for item in monthly_infection]
-        
+
         fig = go.Figure(data=go.Scatter(
-            x=months,
-            y=infections,
+            x=[f"{i['year']}-{i['month']:02d}" for i in monthly_infection],
+            y=[i['avg_infection'] for i in monthly_infection],
             mode='lines+markers',
             line=dict(color='#C73E1D', width=3),
             fill='tozeroy',
-            fillcolor='rgba(199, 62, 29, 0.1)'
+            fillcolor='rgba(199, 62, 29, 0.1)',
         ))
-        
-        fig.update_layout(
-            title='Average Infection Rate Over Time',
-            xaxis_title='Month',
-            yaxis_title='Infection Percentage',
-            plot_bgcolor='white',
-            paper_bgcolor='white'
-        )
-        
-        return opy.plot(fig, auto_open=False, output_type='div')
-    
+        self._style_layout(fig, 'Average Infection Rate Over Time', 'Month', 'Infection Percentage')
+        return self._render(fig)
+
     def create_crop_geographic_chart(self, queryset):
-        # Geographic distribution
         regions = queryset.exclude(
             Q(region__isnull=True) | Q(region='')
-        ).values('region').annotate(
-            count=Count('id')
-        ).order_by('-count')
-        
+        ).values('region').annotate(count=Count('id')).order_by('-count')
+
         if not regions:
             return None
-        
-        region_names = [item['region'] for item in regions]
-        counts = [item['count'] for item in regions]
-        
+
         fig = go.Figure(data=go.Bar(
-            x=region_names,
-            y=counts,
-            marker_color='#6B2737'
+            x=[i['region'] for i in regions],
+            y=[i['count'] for i in regions],
+            marker_color='#6B2737',
         ))
-        
-        fig.update_layout(
-            title='Geographic Distribution',
-            xaxis_title='Region',
-            yaxis_title='Number of Cases',
-            plot_bgcolor='white',
-            paper_bgcolor='white'
-        )
-        
-        return opy.plot(fig, auto_open=False, output_type='div')
+        self._style_layout(fig, 'Geographic Distribution', 'Region', 'Number of Cases')
+        fig.update_layout(margin=dict(l=60, r=30, t=60, b=120))
+        return self._render(fig)
 
 
 class AIDiseaseListView(FilterView):

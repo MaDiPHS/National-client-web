@@ -278,6 +278,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
 /**
  * Makes Plotly charts genuinely responsive to their container.
+ * Uses relayout with height:null so Plotly auto-fits its content
+ * instead of being clipped by a fixed CSS height.
  */
 function initChartResizing() {
     const chartDivs = document.querySelectorAll('.chart-container .js-plotly-plot');
@@ -289,6 +291,11 @@ function initChartResizing() {
     function resizeAllCharts() {
         chartDivs.forEach(function (gd) {
             if (window.Plotly) {
+                // Tell Plotly to auto-size instead of clamping to container height
+                Plotly.relayout(gd, {
+                    'autosize': true,
+                    'height': null
+                });
                 Plotly.Plots.resize(gd);
             }
         });
@@ -409,15 +416,15 @@ function initChartResizing() {
 }
 
 /* Chart cards: flex column layout keeps the header pinned above the
-   body at all times, and overflow:hidden on the body stops any
-   over-sized chart markup from bleeding into the row below */
+   body at all times. overflow is visible so tall chart output
+   (legends, annotations, bottom axis labels) is never clipped. */
 .analytics-chart-card {
     display: flex;
     flex-direction: column;
     background: #fff;
     border-radius: 0.35rem;
     margin-bottom: 0;
-    overflow: hidden;
+    overflow: visible;
 }
 
 .analytics-chart-card__header {
@@ -431,37 +438,34 @@ function initChartResizing() {
     flex: 1 1 auto;
     padding: 1.25rem;
     min-width: 0;
-    overflow: hidden;
+    overflow: visible;
 }
 
-/* The chart container gives Plotly a fixed, stable box to measure
-   and resize into (via Plotly.Plots.resize() in the script below).
-   overflow stays hidden so nothing can bleed into neighboring cards,
-   but we no longer force inner SVG dimensions with CSS -- that was
-   stretching the drawing area without recomputing axes/legends,
-   which is what caused labels and edges to get cropped. */
+/* The chart container uses min-height instead of height so Plotly's
+   rendered output can grow taller when it needs to (legends, labels,
+   annotations) without being cropped at the bottom. Overflow is
+   visible so nothing gets clipped. */
 .chart-container {
     position: relative;
     width: 100%;
-    height: 320px;
-    overflow: hidden;
+    min-height: 320px;
+    overflow: visible;
 }
 
-/* Plotly's own top-level div and SVG should fill the container;
-   Plotly.Plots.resize() handles the internal layout recalculation,
-   so this just keeps the outer box in sync without clipping content. */
+/* Only constrain width so Plotly can recalculate its own height.
+   Do NOT force height: 100% here — that's what was squashing
+   the chart and cutting off bottom labels/legends. */
 .chart-container .js-plotly-plot,
 .chart-container .plot-container,
 .chart-container .svg-container {
     width: 100% !important;
-    height: 100% !important;
 }
 
 /* Fallback for non-Plotly chart output (Chart.js canvas, plain img/svg) */
 .chart-container > canvas,
 .chart-container > img {
     width: 100% !important;
-    height: 100% !important;
+    height: auto !important;
     object-fit: contain;
 }
 
@@ -605,7 +609,7 @@ function initChartResizing() {
     }
     
     .chart-container {
-        height: 260px;
+        min-height: 260px;
     }
 }
 
@@ -628,7 +632,7 @@ function initChartResizing() {
     }
 
     .chart-container {
-        height: 220px;
+        min-height: 220px;
     }
 }
 </style>

@@ -4,7 +4,7 @@ from django.utils.html import format_html
 from django.urls import reverse
 from unfold.admin import ModelAdmin
 from unfold.decorators import display
-from .models import NewsCategory, NewsPost, Testimonial
+from .models import NewsCategory, NewsPost, Testimonial, Partner
 
 
 @admin.register(Testimonial)
@@ -97,3 +97,53 @@ class NewsPostAdmin(ModelAdmin):
     @display(description='Published', ordering='is_published', boolean=True)
     def display_is_published(self, obj):
         return obj.is_published
+
+
+@admin.register(Partner)
+class PartnerAdmin(ModelAdmin):
+    list_display = [
+        'display_logo',
+        'display_name',
+        'display_website',
+        'display_order',
+        'display_is_active',
+    ]
+
+    list_filter = ('is_active',)
+    search_fields = ('name', 'website_url')
+    list_editable = ('display_order',)
+    ordering = ('display_order', 'name')
+    list_per_page = 50
+
+    @display(description='Logo')
+    def display_logo(self, obj):
+        if obj.logo:
+            return format_html(
+                '<img src="{}" width="65" height="45" '
+                'style="object-fit:contain; border-radius:4px;" />',
+                obj.logo.url
+            )
+        return '—'
+
+    @display(description='Partner Name', ordering='name')
+    def display_name(self, obj):
+        return obj.name
+
+    @display(description='Official Website', ordering='website_url')
+    def display_website(self, obj):
+        if obj.website_url:
+            return format_html(
+                '<a href="{}" target="_blank" rel="noopener noreferrer">'
+                '{} ↗</a>',
+                obj.website_url,
+                obj.website_url
+            )
+        return '—'
+
+    @display(description='Display Order', ordering='display_order')
+    def display_order(self, obj):
+        return obj.display_order
+
+    @display(description='Active', ordering='is_active', boolean=True)
+    def display_is_active(self, obj):
+        return obj.is_active

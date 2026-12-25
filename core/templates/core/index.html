@@ -30,7 +30,7 @@
                     <p class="main-slider__text">MaDiPHS National Client provides comprehensive plant health data, pest risk mapping, <br> and climate intelligence for informed decision-making in Malawi's agricultural sector.</p>
                     <div class="main-slider__btn-box">
                         <div class="main-slider__btn">
-                            <a href="#" class="thm-btn">Explore Dashboard <span class="icon-arrow-right"></span></a>
+                            <a href="{% url 'analytics:analytics_dashboard' %}" class="thm-btn">Explore Dashboard <span class="icon-arrow-right"></span></a>
                         </div>
                         
                     </div>
@@ -60,7 +60,7 @@
                     <p class="main-slider__text">Access predictive models for Tuta Absoluta, Fall Armyworm, African Armyworm, and Striga <br> to protect your crops and maximize yields.</p>
                     <div class="main-slider__btn-box">
                         <div class="main-slider__btn">
-                            <a href="#" class="thm-btn">View Risk Maps <span class="icon-arrow-right"></span></a>
+                            <a href="https://dmmg-pmv.icipe.org/madiphs/" class="thm-btn">View Risk Maps <span class="icon-arrow-right"></span></a>
                         </div>
                     
                     </div>
@@ -90,7 +90,7 @@
                     <p class="main-slider__text">Access the MaDiPHS CKAN repository for agricultural datasets, weather data, and research <br> outputs to support evidence-based decision making.</p>
                     <div class="main-slider__btn-box">
                         <div class="main-slider__btn">
-                            <a href="#" class="thm-btn">Explore CKAN <span class="icon-arrow-right"></span></a>
+                            <a href="{% url 'madiphs_ckan:ckan' %}" class="thm-btn">Explore CKAN <span class="icon-arrow-right"></span></a>
                         </div>
                     
                     </div>
@@ -122,7 +122,7 @@
                         </div>
                         <p class="feature-one__text">Real-time temperature and rainfall forecasts for informed agricultural planning</p>
                         <div class="feature-one__read-more">
-                            <a href="#">View Forecasts<span class="icon-arrow-right"></span></a>
+                            <a href="{% url 'forecasts:forecasting_temperature' %}">View Forecasts<span class="icon-arrow-right"></span></a>
                         </div>
                     </div>
                 </div>
@@ -144,7 +144,7 @@
                         </div>
                         <p class="feature-one__text">Analyze crop health trends and disease patterns across districts with interactive dashboards</p>
                         <div class="feature-one__read-more">
-                            <a href="#">Explore<span class="icon-arrow-right"></span></a>
+                            <a href="{% url 'analytics:crop_analytics' %}">Explore<span class="icon-arrow-right"></span></a>
                         </div>
                     </div>
                 </div>
@@ -161,12 +161,12 @@
                             <div class="feature-one__icon">
                                 <span class="icon-setting"></span>
                             </div>
-                            <h3 class="feature-one__title"><a href="#">Data <br>Integration</a>
+                            <h3 class="feature-one__title"><a href="https://integration.madiphs.org/" target="_blank">Data <br>Integration</a>
                             </h3>
                         </div>
                         <p class="feature-one__text">Harmonized data from national, regional, and global sources for comprehensive insights</p>
                         <div class="feature-one__read-more">
-                            <a href="#">Learn More<span class="icon-arrow-right"></span></a>
+                            <a href="https://integration.madiphs.org/" target="_blank">Learn More<span class="icon-arrow-right"></span></a>
                         </div>
                     </div>
                 </div>
@@ -291,10 +291,10 @@
                                 <div class="services-one__icon">
                                     <span class="icon-mobile-phone"></span>
                                 </div>
-                                <h3 class="services-one__title"><a href="#">Analytics &<br> Insights Dashboard</a>
+                                <h3 class="services-one__title"><a href="{% url 'analytics:analytics_dashboard' %}">Analytics &<br> Insights Dashboard</a>
                                 </h3>
                                 <p class="services-one__single-text">Interactive dashboards for crop analytics, disease trends, and infection distribution visualization.</p>
-                                <a href="#" class="services-one__read-more">Learn More<span class="icon-arrow-right"></span></a>
+                                <a href="{% url 'analytics:analytics_dashboard' %}" class="services-one__read-more">Learn More<span class="icon-arrow-right"></span></a>
                             </div>
                         </div>
                         <!--Services One Single End-->
@@ -304,9 +304,9 @@
                                 <div class="services-one__icon">
                                     <span class="icon-chirger"></span>
                                 </div>
-                                <h3 class="services-one__title"><a href="#">Pest & Disease<br> Risk Maps</a></h3>
+                                <h3 class="services-one__title"><a href="https://dmmg-pmv.icipe.org/madiphs/">Pest & Disease<br> Risk Maps</a></h3>
                                 <p class="services-one__single-text">Interactive risk mapping for Tuta Absoluta, Fall Armyworm, African Armyworm, and Striga.</p>
-                                <a href="#" class="services-one__read-more">Learn More<span class="icon-arrow-right"></span></a>
+                                <a href="https://dmmg-pmv.icipe.org/madiphs/" class="services-one__read-more">Learn More<span class="icon-arrow-right"></span></a>
                             </div>
                         </div>
                         <!--Services One Single End-->
@@ -316,9 +316,9 @@
                                 <div class="services-one__icon">
                                     <span class="icon-lamp"></span>
                                 </div>
-                                <h3 class="services-one__title"><a href="#">Weather &<br> Climate Forecasts</a></h3>
+                                <h3 class="services-one__title"><a href="{% url 'forecasts:forecasting_temperature' %}">Weather &<br> Climate Forecasts</a></h3>
                                 <p class="services-one__single-text">Real-time temperature and rainfall predictions for major districts in Malawi.</p>
-                                <a href="#" class="services-one__read-more">Learn More<span class="icon-arrow-right"></span></a>
+                                <a href="{% url 'forecasts:forecasting_temperature' %}" class="services-one__read-more">Learn More<span class="icon-arrow-right"></span></a>
                             </div>
                         </div>
                         <!--Services One Single End-->
@@ -328,9 +328,9 @@
                                 <div class="services-one__icon">
                                     <span class="icon-air-conditioning"></span>
                                 </div>
-                                <h3 class="services-one__title"><a href="#">Disease<br> Forecasting</a></h3>
+                                <h3 class="services-one__title"><a href="{% url 'analytics:disease_dashboard' %}">Disease<br> Forecasting</a></h3>
                                 <p class="services-one__single-text">Predictive models using machine learning to forecast disease outbreaks and trends.</p>
-                                <a href="#" class="services-one__read-more">Learn More<span class="icon-arrow-right"></span></a>
+                                <a href="{% url 'analytics:disease_dashboard' %}" class="services-one__read-more">Learn More<span class="icon-arrow-right"></span></a>
                             </div>
                         </div>
                         <!--Services One Single End-->
@@ -340,9 +340,9 @@
                                 <div class="services-one__icon">
                                     <span class="icon-laptop"></span>
                                 </div>
-                                <h3 class="services-one__title"><a href="#">CABI/PRISE<br> Bulletins</a></h3>
+                                <h3 class="services-one__title"><a href="{% url 'madiphs_prise_bulletin:bulletin_example' %}">CABI/PRISE<br> Bulletins</a></h3>
                                 <p class="services-one__single-text">Access integrated pest management bulletins and regional agricultural updates.</p>
-                                <a href="#" class="services-one__read-more">Learn More<span class="icon-arrow-right"></span></a>
+                                <a href="{% url 'madiphs_prise_bulletin:bulletin_example' %}" class="services-one__read-more">Learn More<span class="icon-arrow-right"></span></a>
                             </div>
                         </div>
                         <!--Services One Single End-->
@@ -527,7 +527,7 @@
                         </div>
                         <div class="project-one__content">
                             <p class="project-one__sub-title">Pest Risk Mapping</p>
-                            <h3 class="project-one__title"><a href="#">Tuta Absoluta Distribution</a>
+                            <h3 class="project-one__title"><a href="https://dmmg-pmv.icipe.org/madiphs/">Tuta Absoluta Distribution</a>
                             </h3>
                         </div>
                     </div>
@@ -546,7 +546,7 @@
                         </div>
                         <div class="project-one__content">
                             <p class="project-one__sub-title">Early Warning System</p>
-                            <h3 class="project-one__title"><a href="#">Fall Armyworm Monitoring</a>
+                            <h3 class="project-one__title"><a href="https://dmmg-pmv.icipe.org/madiphs/">Fall Armyworm Monitoring</a>
                             </h3>
                         </div>
                     </div>
@@ -565,7 +565,7 @@
                         </div>
                         <div class="project-one__content">
                             <p class="project-one__sub-title">Crop Threat Analysis</p>
-                            <h3 class="project-one__title"><a href="#">African Armyworm Hotspots</a>
+                            <h3 class="project-one__title"><a href="https://dmmg-pmv.icipe.org/madiphs/">African Armyworm Hotspots</a>
                             </h3>
                         </div>
                     </div>
@@ -584,7 +584,7 @@
                         </div>
                         <div class="project-one__content">
                             <p class="project-one__sub-title">Weed Management</p>
-                            <h3 class="project-one__title"><a href="#">Striga Distribution Maps</a>
+                            <h3 class="project-one__title"><a href="https://dmmg-pmv.icipe.org/madiphs/">Striga Distribution Maps</a>
                             </h3>
                         </div>
                     </div>
@@ -763,6 +763,255 @@ document.addEventListener("DOMContentLoaded", () => {
     </div>
 </div>
 {% endif %}
+
+
+<!-- ===== Partners carousel: paste right after the news / weather section ===== -->
+{% if partners %}
+<section class="partners">
+    <div class="container">
+        <h3 class="partners__title">Our Partners</h3>
+    </div>
+
+    <div class="partners__viewport">
+        <div class="partners__track" id="partnersTrack">
+            <div class="partners__group">
+                {% for partner in partners %}
+                <div class="partners__item">
+                    <a href="{{ partner.website_url }}"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       aria-label="Visit {{ partner.name }} official website"
+                       title="{{ partner.name }}">
+
+                        <img src="{{ partner.logo.url }}"
+                             alt="{{ partner.name }}"
+                             loading="lazy">
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<style>
+    .partners {
+    padding: 25px 0;
+    background: #fff;
+    border-top: 1px solid #e7ebe9;
+}
+
+.partners__title {
+    text-align: center;
+    margin: 0 0 25px;
+    font-weight: 700;
+    color: #0a2a1d;
+}
+
+.partners__viewport {
+    overflow: hidden;
+    width: 100%;
+
+    -webkit-mask-image: linear-gradient(
+        90deg,
+        transparent,
+        #000 6%,
+        #000 94%,
+        transparent
+    );
+
+    mask-image: linear-gradient(
+        90deg,
+        transparent,
+        #000 6%,
+        #000 94%,
+        transparent
+    );
+}
+
+.partners__track {
+    display: flex;
+    width: max-content;
+    animation: partners-scroll var(--duration, 40s) linear infinite;
+    will-change: transform;
+}
+
+.partners__track:hover {
+    animation-play-state: paused;
+}
+
+.partners__group {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.partners__item {
+    height: 85px;
+    min-width: 150px;
+    padding: 0 28px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.partners__item a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+}
+
+.partners__item img {
+    height: 75px;
+    width: auto;
+    max-width: 180px;
+    object-fit: contain;
+ 
+    opacity: .95;
+
+    transition: all .3s ease;
+}
+
+.partners__item a:hover img {
+    filter: grayscale(0);
+    opacity: 1;
+    transform: scale(1.08);
+}
+
+@keyframes partners-scroll {
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+@media (max-width: 600px) {
+    .partners {
+        padding: 20px 0;
+    }
+
+    .partners__item {
+        height: 65px;
+        min-width: 110px;
+        padding: 0 18px;
+    }
+
+    .partners__item img {
+        height: 55px;
+        max-width: 130px;
+    }
+}
+
+/* Accessibility: show all logos without animation */
+@media (prefers-reduced-motion: reduce) {
+    .partners__viewport {
+        overflow: visible;
+        mask-image: none;
+        -webkit-mask-image: none;
+    }
+
+    .partners__track {
+        display: block;
+        width: 100%;
+        animation: none;
+    }
+
+    .partners__group {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .partners__group[data-clone] {
+        display: none;
+    }
+}
+</style>
+
+<script>
+(function () {
+    const track = document.getElementById("partnersTrack");
+
+    if (!track) return;
+
+    const viewport = track.parentElement;
+    const group = track.querySelector(".partners__group");
+
+    if (!group) return;
+
+    const SPEED = 60; // Pixels per second
+
+    function buildCarousel() {
+
+        // Remove previous clones
+        track.querySelectorAll("[data-clone]").forEach(el => el.remove());
+
+        // Remove previously generated repeated logos
+        group.querySelectorAll("[data-repeat]").forEach(el => el.remove());
+
+        const originals = Array.from(
+            group.querySelectorAll(".partners__item")
+        );
+
+        if (!originals.length) return;
+
+        // Respect reduced-motion preferences
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            return;
+        }
+
+        // Ensure the original group fills the viewport
+        let guard = 0;
+
+        while (group.scrollWidth < viewport.clientWidth && guard++ < 20) {
+            originals.forEach(item => {
+                const clone = item.cloneNode(true);
+                clone.setAttribute("data-repeat", "");
+                group.appendChild(clone);
+            });
+        }
+
+        // Duplicate the entire group
+        const cloneGroup = group.cloneNode(true);
+
+        cloneGroup.setAttribute("data-clone", "");
+        cloneGroup.setAttribute("aria-hidden", "true");
+
+        track.appendChild(cloneGroup);
+
+        // Calculate animation duration based on actual width
+        const duration = group.scrollWidth / SPEED;
+
+        track.style.setProperty("--duration", duration + "s");
+    }
+
+    // Wait for logos to load
+    const images = Array.from(track.querySelectorAll("img"));
+
+    Promise.all(
+        images.map(img => {
+            if (img.complete) return Promise.resolve();
+
+            return new Promise(resolve => {
+                img.addEventListener("load", resolve, { once: true });
+                img.addEventListener("error", resolve, { once: true });
+            });
+        })
+    ).then(buildCarousel);
+
+    // Rebuild when viewport changes
+    let resizeTimer;
+
+    window.addEventListener("resize", function () {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(buildCarousel, 250);
+    });
+
+})();
+</script>
+<!-- ===== end partners carousel ===== -->
 
 <style>
 .weather-card {
